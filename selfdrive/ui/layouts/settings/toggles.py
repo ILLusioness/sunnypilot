@@ -32,6 +32,10 @@ DESCRIPTIONS = {
     "without a turn signal activated while driving over 31 mph (50 km/h)."
   ),
   "AlwaysOnDM": tr_noop("Enable driver monitoring even when sunnypilot is not engaged."),
+  "DisableDriverMonitoring": tr_noop(
+    "Turn off driver monitoring completely. The driver camera model stops and distraction alerts " +
+    "will not disengage sunnypilot. You are still responsible for paying attention at all times."
+  ),
   'RecordFront': tr_noop("Upload data from the driver facing camera and help improve the driver monitoring algorithm."),
   "IsMetric": tr_noop("Display speed in km/h instead of mph."),
   "RecordAudio": tr_noop("Record and store microphone audio while driving. The audio will be included in the dashcam video in comma connect."),
@@ -75,6 +79,12 @@ class TogglesLayout(Widget):
         DESCRIPTIONS["AlwaysOnDM"],
         "monitoring.png",
         False,
+      ),
+      "DisableDriverMonitoring": (
+        lambda: tr("Disable Driver Monitoring"),
+        DESCRIPTIONS["DisableDriverMonitoring"],
+        "monitoring.png",
+        True,
       ),
       "RecordFront": (
         lambda: tr("Record and Upload Driver Camera"),
@@ -208,6 +218,12 @@ class TogglesLayout(Widget):
     for toggle_def in self._toggle_defs:
       if self._toggle_defs[toggle_def][3] and toggle_def not in self._locked_toggles:
         self._toggles[toggle_def].action_item.set_enabled(not ui_state.engaged)
+
+    dm_disabled = self._params.get_bool("DisableDriverMonitoring")
+    if "AlwaysOnDM" in self._toggles and "AlwaysOnDM" not in self._locked_toggles:
+      self._toggles["AlwaysOnDM"].action_item.set_enabled((not dm_disabled) and (not ui_state.engaged))
+      if dm_disabled:
+        self._toggles["AlwaysOnDM"].action_item.set_state(False)
 
   def _render(self, rect):
     self._scroller.render(rect)
